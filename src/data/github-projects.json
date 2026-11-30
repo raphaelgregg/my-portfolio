@@ -19,6 +19,25 @@
     "fork": false
   },
   {
+    "slug": "vault-finance",
+    "repo": "raphaelgregg/vault-finance",
+    "name": "Vault",
+    "summary": "",
+    "features": [],
+    "techs": ["HTML", "CSS", "JavaScript"],
+    "apps": [],
+    "syllabus": [],
+    "links": {
+      "repo": "https://github.com/raphaelgregg/vault-finance",
+      "site": "https://my-vault-one.vercel.app"
+    },
+    "screenshots": [],
+    "createdAt": "2026-11-16",
+    "pushedAt": "2026-11-27",
+    "language": "JavaScript",
+    "fork": false
+  },
+  {
     "slug": "grab-devchallenge",
     "repo": "raphaelgregg/grab-devchallenge",
     "name": "Page Login GRAB - Desafio DevChallenge",
@@ -138,55 +157,21 @@
     "fork": false
   },
   {
-    "slug": "nlw-02-omnistack",
-    "repo": "raphaelgregg/nlw-02-omnistack",
-    "name": "Nlw 02 Omnistack",
-    "summary": "Projeto construído durante o Next Level Week #02 trilha Omnistack",
+    "slug": "vetorizando",
+    "repo": "raphaelgregg/vetorizando",
+    "name": "Vetorizando",
+    "summary": "",
     "features": [],
-    "techs": ["TypeScript", "React", "React Native", "Expo", "Node.js"],
-    "apps": [
-      {
-        "name": "Mobile",
-        "stack": ["React Native", "Expo", "React Navigation", "TypeScript"]
-      },
-      { "name": "API", "stack": ["Express", "Knex", "SQLite", "TypeScript"] },
-      { "name": "Web", "stack": ["React", "React Router", "TypeScript"] }
-    ],
-    "syllabus": [],
-    "links": { "repo": "https://github.com/raphaelgregg/nlw-02-omnistack" },
-    "screenshots": [],
-    "createdAt": "2020-08-12",
-    "pushedAt": "2020-08-12",
-    "language": "TypeScript",
-    "fork": false
-  },
-  {
-    "slug": "nlw-01-booster",
-    "repo": "raphaelgregg/nlw-01-booster",
-    "name": "Ecoleta",
-    "summary": "O Ecoleta é um marketplace que ajuda pessoas a encontrarem pontos de coleta de resíduos de forma eficiente.",
-    "features": [],
-    "techs": ["Node.js", "React", "React Native", "Expo"],
-    "apps": [
-      {
-        "name": "Mobile",
-        "stack": ["React Native", "Expo", "React Navigation", "TypeScript"]
-      },
-      { "name": "API", "stack": ["Express", "Knex", "SQLite", "TypeScript"] },
-      {
-        "name": "Web",
-        "stack": ["React", "React Router", "Leaflet", "TypeScript"]
-      }
-    ],
+    "techs": ["HTML", "CSS", "TypeScript"],
+    "apps": [],
     "syllabus": [],
     "links": {
-      "repo": "https://github.com/raphaelgregg/nlw-01-booster",
-      "layout": "https://www.figma.com/file/9TlOcj6l7D05fZhU12xWT3/Ecoleta-Booster?node-id=0%3A1"
+      "repo": "https://github.com/raphaelgregg/vetorizando",
+      "site": "https://vetorizando-gamma.vercel.app"
     },
-    "cover": "/projects/nlw-01-booster/1.webp",
-    "screenshots": ["/projects/nlw-01-booster/1.webp"],
-    "createdAt": "2020-06-15",
-    "pushedAt": "2023-01-11",
+    "screenshots": [],
+    "createdAt": "2026-11-19",
+    "pushedAt": "2026-11-25",
     "language": "TypeScript",
     "fork": false
   }
