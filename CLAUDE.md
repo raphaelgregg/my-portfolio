@@ -27,6 +27,7 @@ Portfólio pessoal (Raphael Gregg): SPA em **TypeScript puro** (sem framework de
 - Páginas de detalhe usam `components/detail` (lista de seções `{ id, title, body }`; corpo vazio omite a seção).
 - Acessibilidade: `<main id="conteudo">`, link "pular para o conteúdo", foco visível, respeito a `prefers-reduced-motion`.
 - CSS: estilos globais em `src/styles/` (`main.css` carrega `tokens`, `reset`, `base`, `layout` e `components` em `@layer`); o `styles.css` de cada componente/página fica fora das camadas. Use os tokens (`--text-*`, `--space-*`, `--radius-*`, `--container-width`) e as peças `.container`, `.section`, `.card`, `.chip`, em vez de números soltos (1rem = 10px). Classes, não seletores de elemento; media query `min-width` no fim do próprio arquivo. Títulos: h1 > h2 > h3 em tamanho.
+- Sem `onclick`/`onerror` inline no HTML (impedem CSP): para imagem com plano B use `data-fallback` (`src/utils/imageFallback.ts`).
 - TypeScript `strict`, com `noUnusedLocals` e `noUnusedParameters`.
 
 ## Cuidados

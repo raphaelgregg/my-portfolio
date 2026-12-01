@@ -10,7 +10,8 @@ describe('CompanyThumbnail', () => {
 
   it('deixa a inicial escondida como plano B caso a imagem falhe', () => {
     const html = CompanyThumbnail('Lanlink', 'https://x.com/logo.svg', 'thumb')
-    expect(html).toContain('onerror=')
+    expect(html).toContain('data-fallback="placeholder"')
+    expect(html).not.toContain('onerror')
     expect(html).toMatch(/company-thumbnail-placeholder[^>]*hidden[^>]*>L</)
   })
 

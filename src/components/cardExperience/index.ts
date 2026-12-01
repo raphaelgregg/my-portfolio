@@ -25,7 +25,7 @@ export function CompanyThumbnail(
 
   return (
     `<img class="${className}" loading="lazy" decoding="async" src="${esc(src)}" alt="${esc(altPrefix)} ${esc(name)}" ` +
-    `onerror="this.hidden=true;this.nextElementSibling.hidden=false" />` +
+    `data-fallback="placeholder" />` +
     placeholder(name, className, true)
   )
 }

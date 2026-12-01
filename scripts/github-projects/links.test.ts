@@ -52,4 +52,13 @@ describe('withProtocol', () => {
     expect(withProtocol('a.com')).toBe('https://a.com')
     expect(withProtocol('http://a.com')).toBe('http://a.com')
   })
+
+  it('ignora endereços que não são http(s), como javascript:', () => {
+    const links = classifyLinks('dono/repo', [
+      { text: 'Demo', href: 'javascript:alert(1)' },
+      { text: 'Preview', href: 'data:text/html,<script>1</script>' },
+      { text: 'Deploy', href: 'https://app.vercel.app' },
+    ])
+    expect(links.site).toBe('https://app.vercel.app')
+  })
 })

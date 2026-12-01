@@ -4,6 +4,8 @@ import { initHideOnScroll } from './components/header/hide-on-scroll'
 import { setupCurriculumDownload, setupResumePager } from './pages/resume'
 import { Loading } from './pages/status'
 import { navigateTo } from './routes'
+import { findHashTarget } from './utils/hash'
+import { setupImageFallback } from './utils/imageFallback'
 
 import './styles/main.css'
 
@@ -23,9 +25,7 @@ function getInternalLink(event: MouseEvent): HTMLAnchorElement | null {
 
 /** Vai para a âncora da URL (#projetos) ou, sem âncora, para o topo. */
 function scrollToHashOrTop() {
-  const target = window.location.hash
-    ? document.querySelector(window.location.hash)
-    : null
+  const target = findHashTarget(window.location.hash, document)
 
   if (target) target.scrollIntoView()
   else window.scrollTo({ top: 0, behavior: 'instant' })
@@ -39,19 +39,40 @@ function focusMainContent() {
 }
 
 export function createApp(rootElement: HTMLElement) {
-  // Renderiza a página e liga o que depende do HTML recém-criado
-  const render = async () => {
-    const loadingTimer = setTimeout(() => {
-      rootElement.innerHTML = Loading()
+  // Cada navegação ganha um número: só a mais recente pode desenhar a página
+  let navigationId = 0
+  let loadingTimer: number | undefined
+
+  /** Renderiza a página e liga o que depende do HTML recém-criado. */
+  const render = async (): Promise<boolean> => {
+    const id = ++navigationId
+    const isCurrent = () => id === navigationId
+
+    window.clearTimeout(loadingTimer)
+    loadingTimer = window.setTimeout(() => {
+      if (isCurrent()) rootElement.innerHTML = Loading()
     }, LOADING_DELAY_MS)
 
-    await navigateTo(window.location.pathname, rootElement)
-    clearTimeout(loadingTimer)
+    const drawn = await navigateTo(
+      window.location.pathname,
+      rootElement,
+      isCurrent,
+    )
+    if (!drawn) return false // outra navegação assumiu: ela cuida do resto
 
+    window.clearTimeout(loadingTimer)
     setupCurriculumDownload()
     setupResumePager()
     setupCarousels()
     createIcons({ icons: { FileDown, ChevronLeft, ChevronRight } })
+    return true
+  }
+
+  /** Depois de desenhar a página: rola e leva o foco; erros não ficam sem tratamento. */
+  const afterRender = (drawn: boolean, moveFocus: boolean) => {
+    if (!drawn) return
+    scrollToHashOrTop()
+    if (moveFocus) focusMainContent()
   }
 
   // Navegação interna sem recarregar a página
@@ -65,24 +86,34 @@ export function createApp(rootElement: HTMLElement) {
     if (isSamePage && link.hash) return
 
     event.preventDefault()
-    history.pushState(null, '', link.href)
+
+    // Clicar no link da página em que já está não cria uma entrada nova no histórico
+    if (link.href !== window.location.href) {
+      history.pushState(null, '', link.href)
+    }
 
     if (isSamePage) {
       scrollToHashOrTop()
       return
     }
 
-    render().then(() => {
-      scrollToHashOrTop()
-      focusMainContent()
-    })
+    render()
+      .then((drawn) => afterRender(drawn, true))
+      .catch((error) => console.error('Erro ao navegar:', error))
   })
 
   // Botões voltar/avançar do navegador
-  window.addEventListener('popstate', () => render().then(scrollToHashOrTop))
-
-  initHideOnScroll()
-  render().then(() => {
-    if (window.location.hash) scrollToHashOrTop()
+  window.addEventListener('popstate', () => {
+    render()
+      .then((drawn) => afterRender(drawn, false))
+      .catch((error) => console.error('Erro ao navegar:', error))
   })
+
+  setupImageFallback()
+  initHideOnScroll()
+  render()
+    .then((drawn) => {
+      if (drawn && window.location.hash) scrollToHashOrTop()
+    })
+    .catch((error) => console.error('Erro ao carregar a página:', error))
 }

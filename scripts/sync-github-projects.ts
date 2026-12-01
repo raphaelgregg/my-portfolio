@@ -13,27 +13,27 @@
  *   opções: --meta arquivo.json   metadados já baixados (lista de repos da API)
  *           GITHUB_TOKEN no ambiente: lê os fixados do perfil e sobe o limite da API
  */
-import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { readdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { format, resolveConfig } from 'prettier'
-import sharp from 'sharp'
 import type { GithubProject } from '../src/dtos/githubProjectDTO.ts'
 import { buildProject, type RepoMeta } from './github-projects/build.ts'
+import { writeImages } from './github-projects/images.ts'
 import { fetchPinnedRepos } from './github-projects/pinned.ts'
 import {
   buildPrivateProject,
   type PrivateProjectConfig,
 } from './github-projects/private.ts'
+import { buildSitemap } from './github-projects/sitemap.ts'
 import {
   FolderSource,
   LocalSource,
   RemoteSource,
-  type RepoSource,
 } from './github-projects/sources.ts'
 
 const ROOT = new URL('..', import.meta.url).pathname
-const IMAGE_WIDTH = 1200
-const IMAGE_QUALITY = 80
+const PUBLIC_DIR = join(ROOT, 'public')
+const SITE_URL = 'https://portfolio.rgregg.com.br'
 
 function option(name: string): string | undefined {
   const index = process.argv.indexOf(`--${name}`)
@@ -66,27 +66,6 @@ async function loadMeta(
   if (!response.ok)
     throw new Error(`GitHub ${response.status} ao ler ${owner}/${repo}`)
   return (await response.json()) as RepoMeta
-}
-
-async function writeImages(
-  source: RepoSource,
-  slug: string,
-  paths: string[],
-): Promise<void> {
-  const directory = join(ROOT, 'public', 'projects', slug)
-  await rm(directory, { recursive: true, force: true })
-  if (paths.length === 0) return
-  await mkdir(directory, { recursive: true })
-
-  for (const [index, path] of paths.entries()) {
-    const original = await source.readBinary(path)
-    if (!original) throw new Error(`Imagem ${slug}/${path} não encontrada`)
-
-    await sharp(original)
-      .resize({ width: IMAGE_WIDTH, withoutEnlargement: true })
-      .webp({ quality: IMAGE_QUALITY })
-      .toFile(join(directory, `${index + 1}.webp`))
-  }
 }
 
 /** Fixados do perfil quando possível; senão, a lista já salva em pinned.json. */
@@ -150,7 +129,7 @@ async function buildPrivateProjects(
     const source = new FolderSource(dir)
 
     const { project, images } = await buildPrivateProject(slug, config, source)
-    await writeImages(source, project.slug, images)
+    await writeImages(source, project.slug, images, PUBLIC_DIR)
     projects.push(project)
     console.log(
       `${project.slug.padEnd(20)} (privado) techs=${project.techs.join('/') || '-'} imagens=${images.length}`,
@@ -183,7 +162,7 @@ async function main(): Promise<void> {
         )
 
     const { project, images } = await buildProject(owner, meta, source)
-    await writeImages(source, project.slug, images)
+    await writeImages(source, project.slug, images, PUBLIC_DIR)
     projects.push(project)
     console.log(
       `${project.slug.padEnd(20)} techs=${project.techs.join('/') || '-'} apps=${project.apps.length} features=${project.features.length} imagens=${images.length}`,
@@ -203,8 +182,15 @@ async function main(): Promise<void> {
     outputFile,
     await format(JSON.stringify(projects), { ...config, parser: 'json' }),
   )
+  await writeFile(
+    join(PUBLIC_DIR, 'sitemap.xml'),
+    buildSitemap(
+      SITE_URL,
+      projects.map((project) => project.slug),
+    ),
+  )
   console.log(
-    `\n${projects.length} projetos gravados em src/data/github-projects.json`,
+    `\n${projects.length} projetos gravados em src/data/github-projects.json (e sitemap.xml)`,
   )
 }
 

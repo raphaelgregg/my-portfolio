@@ -1,3 +1,4 @@
+import { escapeHtml as esc } from '../../utils/escapeHtml'
 import './styles.css'
 
 /**
@@ -19,7 +20,7 @@ interface CarouselProps {
 export function Carousel({ label, items }: CarouselProps): string {
   return `
     <div class="carousel" data-carousel>
-      <div class="carousel-track" data-carousel-track role="region" aria-label="${label}">
+      <div class="carousel-track" data-carousel-track role="region" aria-label="${esc(label)}">
         ${items.map((item, index) => `<div class="carousel-item" style="--i: ${index}">${item}</div>`).join('')}
       </div>
 
@@ -181,7 +182,12 @@ function setupCarousel(root: HTMLElement): void {
   setupMouseDrag(track, activeStop, goTo)
   setupEntranceAnimation(root, items)
 
-  new ResizeObserver(measure).observe(track)
+  // Ao trocar de página o carrossel sai do DOM: o observador se desliga sozinho
+  const resizeObserver = new ResizeObserver(() => {
+    if (!track.isConnected) resizeObserver.disconnect()
+    else measure()
+  })
+  resizeObserver.observe(track)
   measure()
 }
 

@@ -4,7 +4,7 @@ import { Home } from '../pages/home'
 import { Project } from '../pages/project'
 import { Resume } from '../pages/resume'
 import { LoadError, NotFound } from '../pages/status'
-import { setPageTitle } from '../utils/pageTitle'
+import { setCanonicalUrl, setPageTitle } from '../utils/pageTitle'
 
 type PageRenderer = () => string | Promise<string>
 
@@ -46,13 +46,29 @@ async function resolveRoute(path: string): Promise<string> {
   return NotFound()
 }
 
-/** Renderiza no elemento raiz a página correspondente ao caminho da URL. */
-export async function navigateTo(path: string, rootElement: HTMLElement) {
+/**
+ * Renderiza no elemento raiz a página correspondente ao caminho da URL.
+ *
+ * `isCurrent` diz se esta navegação ainda é a mais recente: se o leitor já foi
+ * para outra página enquanto esta carregava, o resultado é descartado (senão uma
+ * página lenta sobrescreveria a mais nova). Devolve se a página foi desenhada.
+ */
+export async function navigateTo(
+  path: string,
+  rootElement: HTMLElement,
+  isCurrent: () => boolean = () => true,
+): Promise<boolean> {
+  let html: string
   try {
-    rootElement.innerHTML = await resolveRoute(path)
+    html = await resolveRoute(path)
   } catch (error) {
     console.error(`Erro ao renderizar "${path}":`, error)
     setPageTitle('Erro ao carregar')
-    rootElement.innerHTML = LoadError(path)
+    html = LoadError(path)
   }
+
+  if (!isCurrent()) return false
+  rootElement.innerHTML = html
+  setCanonicalUrl(path)
+  return true
 }

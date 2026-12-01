@@ -231,6 +231,9 @@ O comando lê o README (título, resumo, funcionalidades marcadas `[x]`, tecnolo
 - **Contatos (bloco "Contato" da home e rodapé):** `src/data/contact.ts`. Os contatos do currículo ficam em `resumeContent.ts`.
 - **Visual da home:** o hero, a lista de projetos (uma linha por projeto: capa, texto e data) e o bloco de contato escuro que se junta ao rodapé estão em `src/pages/home/` e `src/components/cardMyProjects/`. A fonte dos títulos das seções (Bricolage Grotesque) vem do `index.html` e da variável `--font-display`; para voltar à Inter, troque só essa variável. Se a imagem de uma logo falhar, o card mostra a inicial da empresa.
 - **Título, descrição e domínio:** em `index.html` estão `<title>`, `description`, `canonical` e `og:url`. Se o domínio principal mudar, atualize os dois últimos.
+- **Endereço do site e SEO:** o domínio fica em `src/utils/siteUrl.ts` (`SITE_URL`) e em `index.html` (`canonical`, `og:url`, `og:image`). A cada troca de página o roteador atualiza o `canonical` e o `og:url` para o endereço da rota. O `public/sitemap.xml` (home, currículo e um por projeto) é gerado pelo `sync:projects` junto com os dados, e o `robots.txt` aponta para ele. A imagem de compartilhamento é `public/og-image.png` (1200×630); troque o arquivo se mudar a identidade visual.
+- **Cabeçalhos de segurança:** o `vercel.json` envia `Content-Security-Policy-Report-Only`, que só avisa no console do navegador o que uma política estrita bloquearia. Depois de navegar pelo site e conferir que não há avisos, troque a chave para `Content-Security-Policy` para passar a bloquear.
+- **Imagens com plano B:** não use `onerror` inline (impediria a CSP). Marque a imagem com `data-fallback="remove"` (some se falhar) ou `data-fallback="placeholder"` (mostra o irmão seguinte, como a inicial da empresa); o tratamento está em `src/utils/imageFallback.ts`.
 
 #### E. Projeto de cliente (código fechado)
 

@@ -1,5 +1,6 @@
 import { Footer } from '../../components/footer'
 import { Header } from '../../components/header'
+import { escapeHtml as esc } from '../../utils/escapeHtml'
 import './styles.css'
 
 export function StatusPage(
@@ -11,9 +12,9 @@ export function StatusPage(
   return `
     ${Header()}
     <main id="conteudo" class="status-page">
-      <h1>${title}</h1>
-      <p>${message}</p>
-      <a class="button button-primary" href="${href}">${linkLabel}</a>
+      <h1>${esc(title)}</h1>
+      <p>${esc(message)}</p>
+      <a class="button button-primary" href="${esc(href)}">${esc(linkLabel)}</a>
     </main>
     ${Footer()}
   `

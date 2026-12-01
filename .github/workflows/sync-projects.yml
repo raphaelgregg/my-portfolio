@@ -41,6 +41,7 @@ jobs:
           add-paths: |
             scripts/github-projects/pinned.json
             src/data/github-projects.json
+            public/sitemap.xml
             public/projects
           commit-message: 'chore: sync github projects'
           title: 'chore: sync github projects'

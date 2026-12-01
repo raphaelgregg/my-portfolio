@@ -58,7 +58,7 @@ export function techChips(
     .map((tech) => {
       const icon = iconFor(tech)
       const image = icon
-        ? `<img src="/svg/${esc(icon)}.svg" alt="" onerror="this.remove()" />`
+        ? `<img src="/svg/${esc(icon)}.svg" alt="" data-fallback="remove" />`
         : ''
       return `<span>${image}${esc(tech)}</span>`
     })

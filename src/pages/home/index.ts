@@ -16,6 +16,10 @@ import {
 
 import './styles.css'
 
+/** Usados quando o Firebase não responde. */
+const FALLBACK_SURNAME = 'Gregg'
+const FALLBACK_UNIVERSITY = 'UNAMA'
+
 export async function Home() {
   const [user, education, experience] = await Promise.all([
     fetchUser(),
@@ -24,9 +28,12 @@ export async function Home() {
   ])
   const { jobs } = splitExperience(experience)
 
-  const universities = Array.isArray(education)
-    ? education.map((item) => item.universityShortName).join(', ')
-    : ''
+  // Sem o Firebase a apresentação continua com sentido, em vez de "Eu sou o ,"
+  const universities =
+    (Array.isArray(education)
+      ? education.map((item) => item.universityShortName).join(', ')
+      : '') || FALLBACK_UNIVERSITY
+  const surname = user?.surname || FALLBACK_SURNAME
   const currentJob = jobs[0]
 
   return `
@@ -40,7 +47,7 @@ export async function Home() {
             <h1 class="brief-title">
               Olá!
               <br/>
-              Eu sou o ${esc(user?.surname)},
+              Eu sou o ${esc(surname)},
               <br/>
               <span class="gradient-text">dev front-end</span> aficionado por projetos web e&nbsp;Mobile.
             </h1>

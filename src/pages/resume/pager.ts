@@ -113,7 +113,11 @@ export function setupResumePager(): void {
   document.addEventListener('keydown', onKeyDown)
 
   // Recalcula quando o tamanho muda (janela, carregamento das fontes)
-  new ResizeObserver(measure).observe(viewport)
+  const resizeObserver = new ResizeObserver(() => {
+    if (!viewport.isConnected) resizeObserver.disconnect()
+    else measure()
+  })
+  resizeObserver.observe(viewport)
   isPaged.addEventListener('change', measure)
   document.fonts?.ready.then(measure)
   measure()

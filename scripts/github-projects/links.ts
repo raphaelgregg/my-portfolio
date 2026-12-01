@@ -5,6 +5,7 @@ const IGNORED = /linkedin\.com|^mailto:|^tomail:|^#|github\.com\/[^/]+\/?$/i
 // Documentação de tecnologias citada na lista de tecnologias: não é o site do projeto
 const TECH_DOCS =
   /facebook\.github\.io|reactjs\.org|nodejs\.org|expo\.(io|dev)|typescriptlang\.org/i
+const HTTP_URL = /^https?:\/\//i
 const IMAGE = /\.(png|jpe?g|gif|webp|svg)(\?|$)/i
 const VIDEO = /youtube\.com|youtu\.be/i
 const LAYOUT = /figma\.com|xd\.adobe\.com/i
@@ -30,6 +31,8 @@ export function classifyLinks(
   const result: GithubProjectLinks = { repo: `https://github.com/${repo}` }
 
   for (const { text, href } of links) {
+    // Só endereços web: "javascript:..." e afins nunca viram link do projeto
+    if (!HTTP_URL.test(href)) continue
     if (IGNORED.test(href) || TECH_DOCS.test(href) || IMAGE.test(href)) continue
 
     if (VIDEO.test(href)) result.video ??= href
