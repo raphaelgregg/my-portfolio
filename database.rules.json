@@ -1,0 +1,9 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "user": { ".read": true },
+    "education": { ".read": true },
+    "experience": { ".read": true }
+  }
+}

@@ -264,7 +264,28 @@ O site lê três nós do Realtime Database:
 - `src/services/data.json` é um **snapshot de referência** do banco (formato dos dados e exemplo). Ele não é lido pelo site.
 - As leituras são feitas uma vez por sessão e reaproveitadas entre as páginas (`src/services/firebaseService.ts`). Se o Firebase falhar, a home continua mostrando as empresas de `career.ts`.
 - Os ids numéricos antigos em `/project/<número>` mostram estudos de caso que ainda vêm do nó `experience` (item de `id` 0); os projetos novos usam o slug do repositório.
-- A chave em `src/services/firebaseConfig.ts` é pública por definição no Firebase. **A proteção dos dados vem das regras do banco**: confirme no console que a escrita pública está bloqueada.
+- A chave em `src/services/firebaseConfig.ts` é pública por definição no Firebase. **A proteção dos dados vem das regras do banco.**
+
+### Regras de segurança do Realtime Database
+
+O site só **lê** os nós `user`, `education` e `experience`. As regras recomendadas estão em `database.rules.json`:
+
+```json
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "user": { ".read": true },
+    "education": { ".read": true },
+    "experience": { ".read": true }
+  }
+}
+```
+
+- Nada é gravável pelo site: edições são feitas no console do Firebase, que ignora as regras. Os outros nós (por exemplo `skills` e `certification`) ficam fechados.
+- Para aplicar: console do Firebase → projeto `my-portfolio-5104c` → **Realtime Database → Regras**, cole o conteúdo e clique em **Publicar**. (Com a Firebase CLI: `firebase deploy --only database`.)
+- Tudo o que está em `user`, `education` e `experience` é **público**: qualquer pessoa com o endereço do banco consegue ler. Mantenha nesses nós só o que já aparece no site; telefone e e-mail do nó `user` o site não usa, então apague-os do banco.
+- Depois de publicar, abra o site e confirme que a home carrega os dados; o aviso do Firebase sobre regras inseguras deixa de aparecer.
 
 ## Qualidade e CI
 
